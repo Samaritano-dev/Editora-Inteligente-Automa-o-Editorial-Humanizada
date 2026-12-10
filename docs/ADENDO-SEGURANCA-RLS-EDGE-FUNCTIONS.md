@@ -153,3 +153,21 @@ A diferença é material, não apenas de configuração: os códigos implantados
 ### Correção de escopo do TATAC-08
 
 O achado TATAC-08 refere-se especificamente aos arquivos do repositório GitHub `main`. A leitura do projeto implantado confirmou que várias funções já possuem limites de corpo que não aparecem na cópia versionada. Portanto, TATAC-08 é também um caso de **drift de código**, e não deve ser reportado como vulnerabilidade confirmada em produção sem comparar cada handler implantado.
+
+
+### TATAC-10 — exposição confirmada de dez tabelas de backup no projeto ativo
+
+Verificação read-only no projeto Supabase `tatac-editora` confirmou, para as dez tabelas `*_backup_20261208` listadas no patch:
+- RLS desativada e `FORCE ROW LEVEL SECURITY` desativado;
+- schema `public` com `USAGE` para `anon` e `authenticated`;
+- privilégios diretos de `SELECT`, `INSERT`, `UPDATE`, `DELETE` e `TRUNCATE` concedidos a ambos os papéis;
+- nenhum desses privilégios é grantable, mas o acesso direto já é suficiente;
+- as tabelas contêm estrutura interna como prompts de agentes, tarefas, comandos de cron, pautas, artigos e pedidos de revisão. **Nenhuma linha/conteúdo foi consultada.**
+
+O Supabase Advisor também reportou as dez tabelas em `rls_disabled_in_public`. Em verificação separada, não foram encontrados SECURITY DEFINER functions no schema `public` com EXECUTE concedido a `anon` ou `authenticated` — achado positivo, mas não neutraliza os grants das tabelas.
+
+A consulta de default privileges mostrou que objetos criados no schema `public` por `postgres` e `supabase_admin` herdam grants amplos para `anon` e `authenticated`. Isso torna obrigatório ativar RLS explicitamente em novas tabelas; não foi proposta revogação global de defaults, pois isso poderia quebrar a aplicação existente.
+
+**Mitigação preparada, não executada:** `docs/patches/20261210_lockdown_backup_tables.sql` revoga todos os privilégios de `anon`/`authenticated` nessas dez tabelas e ativa RLS sem policies públicas. Mantém os privilégios de `service_role`/administradores. O arquivo está marcado como proposta não executável e exige revisão de dependências, backup e janela controlada antes de qualquer aplicação.
+
+**Estado:** exposição confirmada; banco não alterado. A mitigação continua pendente de autorização explícita para execução em produção.
