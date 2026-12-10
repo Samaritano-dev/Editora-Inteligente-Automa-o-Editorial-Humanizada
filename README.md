@@ -8,7 +8,10 @@ A proposta é apoiar autores, editores e leitores com ferramentas de organizaç�
 
 Este repositório ainda não contém a plataforma da Editora Tatac original. A migração está em fase de planejamento e auditoria. Nenhuma credencial, dado de autor/leitor, manuscrito, contrato ou configuração de produção deve ser copiada para cá.
 
-Consulte [o estado da migração](docs/STATUS-MIGRACAO.md) e a [política de segurança](SECURITY.md).
+Consulte:
+- [Estado da migração](docs/STATUS-MIGRACAO.md)
+- [Auditoria inicial](docs/AUDITORIA-INICIAL.md)
+- [Política de segurança](SECURITY.md)
 
 ## Desenvolvimento
 
