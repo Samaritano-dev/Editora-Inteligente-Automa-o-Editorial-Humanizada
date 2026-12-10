@@ -133,3 +133,23 @@ A maioria exige sessão autenticada, mas autenticação não limita o tamanho de
 **Ação necessária:** introduzir helper compartilhado que verifica Content-Length como rejeição antecipada e lê o stream com limite real antes de JSON.parse. Definir limites específicos por função (não aplicar um limite único a uploads/documentos); para multipart de manuscrito, usar streaming ou upload assinado com validação server-side antes de materializar o arquivo. Nos endpoints públicos, aplicar rate limit e tamanho máximo antes de trabalho pesado.
 
 Não foi alterado código funcional nem executado endpoint de produção.
+
+
+### TATAC-09 — divergência entre Edge Functions implantadas e GitHub main
+
+A listagem read-only do projeto Supabase ativo `tatac-editora` revelou 20 Edge Functions implantadas. Dezessete estão com `verify_jwt=false` e três com `verify_jwt=true`. Isso não significa, por si só, que as 17 estejam abertas: várias implementam autenticação própria por sessão, segredo de webhook/autopilot, OAuth state ou token público de uso limitado.
+
+Foi feita comparação do conteúdo implantado com `main` do repositório GitHub para as 20 funções:
+- apenas 2 conteúdos coincidem exatamente (`tatac-meta-check` e `tatac-canva-mcp`);
+- 15 conteúdos implantados diferem do arquivo correspondente em `main`;
+- 3 funções implantadas não têm arquivo correspondente em `main`: `tatac-whatsapp-admin`, `tatac-tool-gateway` e `clever-handler`.
+
+A diferença é material, não apenas de configuração: os códigos implantados de `tatac-track-submission`, `tatac-admin-reset`, `tatac-commerce`, `tatac-google-oauth`, `tatac-google-docs`, `tatac-hub-ai`, `tatac-hub-proactive` e `tatac-academy-evaluate` contêm parsers limitados por bytes/stream que não aparecem na cópia correspondente de `main`. Outros handlers implantados também têm alterações de tamanho e fluxo.
+
+**Consequência:** a auditoria anterior de arquivos do GitHub descreve a cópia versionada em `main`, não necessariamente o código em produção. Não se deve copiar `main` para o repositório independente nem aplicar os achados como se fossem todos vulnerabilidades ativas antes de recuperar e comparar o código implantado.
+
+**Plano:** recuperar todas as versões implantadas; gerar diffs por função; preservar autenticação, webhooks, OAuth state, rate limits e limites de corpo já presentes em produção; corrigir apenas o que estiver ausente ou vulnerável; depois higienizar segredos/identificadores e incluir no destino. Nenhum deploy ou alteração do projeto Supabase foi feito.
+
+### Correção de escopo do TATAC-08
+
+O achado TATAC-08 refere-se especificamente aos arquivos do repositório GitHub `main`. A leitura do projeto implantado confirmou que várias funções já possuem limites de corpo que não aparecem na cópia versionada. Portanto, TATAC-08 é também um caso de **drift de código**, e não deve ser reportado como vulnerabilidade confirmada em produção sem comparar cada handler implantado.
