@@ -83,3 +83,19 @@ Revisão adicional de `supabase/tests/profile_role_metadata_guard.sql` e das mig
 - O teste não simula explicitamente `anon`, não valida os grants efetivos do caminho de escrita indireto e não prova que nenhum RPC/trigger `SECURITY DEFINER` acessível anonimamente possa atualizar `profiles`.
 
 **Conclusão:** o teste existente não fecha o achado TATAC-02; ele codifica a hipótese de confiança que precisa ser comprovada. Antes de alterar a trigger, mapear os caminhos reais de cadastro e automação (incluindo triggers em `auth.users` e RPCs SECURITY DEFINER), escolher um sinal de execução confiável que diferencie Service Role de anon e acrescentar testes negativos para chamadas anônimas. Não foi aplicado patch nem executada migration.
+
+
+### TATAC-06 — classificação de dados embutidos e configuração de produção
+
+Nova leitura estática dos arquivos centrais da origem:
+
+- `wrangler.jsonc` contém URL e chave Supabase anon publicável da instalação original. Não foi encontrada chave `service_role` nesse arquivo; ainda assim, URL/chave e CSP não devem ser reaproveitadas na versão independente. O destino deve usar configuração própria e validar RLS antes de conectar.
+- `supabase/functions/tatac-admin-reset/index.ts` contém UUID fixo da conta administrativa. Substituir por configuração protegida/identificação server-side antes de copiar a função.
+- `supabase/functions/tatac-virtual-agent/index.ts` contém associações fixas de telefones e UUIDs de proprietários; `supabase/functions/tatac-whatsapp-ai/index.ts` também mantém uma allowlist de telefones. Tratar como dados pessoais e mover para configuração/roles protegidas, sem copiar os valores.
+- `worker/index.js` contém integração ZapFluxo configurada por secrets de ambiente, sem valores de segredo identificados na leitura estática; mantém caminhos de autenticação e tratamento de telefone que precisam de revisão antes de reutilização.
+- `supabase/functions/tatac-canva-mcp/index.ts` registra prefixos de cabeçalhos de autorização/chave interna em erro de autenticação. Remover qualquer fragmento de credencial dos logs.
+- `package.json` declara somente `@sentry/cloudflare` como dependência direta. A árvore de origem não contém arquivo `LICENSE` na raiz; a licença dos componentes próprios ainda precisa ser definida pelo titular antes da publicação.
+
+**Resultado da varredura limitada:** não foram identificados padrões de tokens de provedores ou service-role literal nos arquivos centrais inspecionados. Isso não equivale a uma varredura integral do histórico Git, secrets de Cloudflare/Supabase ou artefatos externos.
+
+Nenhum desses arquivos funcionais foi copiado para o repositório destino.
