@@ -99,3 +99,16 @@ Nova leitura estática dos arquivos centrais da origem:
 **Resultado da varredura limitada:** não foram identificados padrões de tokens de provedores ou service-role literal nos arquivos centrais inspecionados. Isso não equivale a uma varredura integral do histórico Git, secrets de Cloudflare/Supabase ou artefatos externos.
 
 Nenhum desses arquivos funcionais foi copiado para o repositório destino.
+
+
+### TATAC-07 — rastreamento dos caminhos conhecidos de escrita em profiles
+
+A investigação foi aprofundada para evitar classificar o bypass como exploração confirmada sem evidência:
+
+- A migration `20261129140000_tatac_security_hardening.sql` revoga privilégios de `anon` nas tabelas públicas, exceto uma lista explícita de catálogo e cadastro público; `profiles` não está nessa lista.
+- A busca estática por operações de escrita em `profiles` encontrou dois caminhos em Edge Functions: `tatac-team-access` e `tatac-team-invite`. Ambos validam a sessão com `auth.getUser()`, consultam o papel do solicitante e exigem `admin` ou `owner` antes de usar Service Role para alterar/criar perfis.
+- Não foi encontrado, na varredura estática realizada, RPC público ou outra Edge Function anônima que escreva diretamente em `profiles`.
+
+**Reclassificação:** não há evidência estática suficiente para afirmar que um usuário anônimo consegue explorar o bypass hoje; o que está comprovado é que a trigger confia em `auth.uid() IS NULL` e que o teste atual não distingue anon de contexto administrativo. O achado permanece como **lacuna de verificação/defesa em profundidade**, não como exploração confirmada.
+
+Para fechar: adicionar teste explícito como role `anon` verificando ausência de privilégio de escrita em `profiles`, testar os caminhos de Edge Function com sessão inválida e válida, e confirmar grants/RPCs no projeto Supabase isolado. Não foi executada migration nem chamada ao banco de produção.
