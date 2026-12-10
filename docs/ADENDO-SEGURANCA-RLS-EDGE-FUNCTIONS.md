@@ -112,3 +112,24 @@ A investigação foi aprofundada para evitar classificar o bypass como exploraç
 **Reclassificação:** não há evidência estática suficiente para afirmar que um usuário anônimo consegue explorar o bypass hoje; o que está comprovado é que a trigger confia em `auth.uid() IS NULL` e que o teste atual não distingue anon de contexto administrativo. O achado permanece como **lacuna de verificação/defesa em profundidade**, não como exploração confirmada.
 
 Para fechar: adicionar teste explícito como role `anon` verificando ausência de privilégio de escrita em `profiles`, testar os caminhos de Edge Function com sessão inválida e válida, e confirmar grants/RPCs no projeto Supabase isolado. Não foi executada migration nem chamada ao banco de produção.
+
+
+### TATAC-08 — limite de corpo ausente em múltiplas Edge Functions
+
+Varredura estática dos handlers `supabase/functions/*/index.ts` encontrou `req.json()` sem limite explícito de bytes antes do parse em:
+- `tatac-academy-evaluate`
+- `tatac-admin-reset`
+- `tatac-commerce`
+- `tatac-google-docs`
+- `tatac-google-oauth`
+- `tatac-hub-ai`
+- `tatac-hub-proactive`
+- `tatac-team-access`
+- `tatac-team-invite`
+- `tatac-track-submission`
+
+A maioria exige sessão autenticada, mas autenticação não limita o tamanho de um corpo enviado por uma conta válida. Os endpoints de tracking e reset também são públicos por desenho; no reset, o JSON é parseado antes do rate limit. O comércio parseia o JSON antes de aplicar os limites por ação.
+
+**Ação necessária:** introduzir helper compartilhado que verifica Content-Length como rejeição antecipada e lê o stream com limite real antes de JSON.parse. Definir limites específicos por função (não aplicar um limite único a uploads/documentos); para multipart de manuscrito, usar streaming ou upload assinado com validação server-side antes de materializar o arquivo. Nos endpoints públicos, aplicar rate limit e tamanho máximo antes de trabalho pesado.
+
+Não foi alterado código funcional nem executado endpoint de produção.
