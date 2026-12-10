@@ -171,3 +171,6 @@ A consulta de default privileges mostrou que objetos criados no schema `public` 
 **Mitigação preparada, não executada:** `docs/patches/20261210_lockdown_backup_tables.sql` revoga todos os privilégios de `anon`/`authenticated` nessas dez tabelas e ativa RLS sem policies públicas. Mantém os privilégios de `service_role`/administradores. O arquivo está marcado como proposta não executável e exige revisão de dependências, backup e janela controlada antes de qualquer aplicação.
 
 **Estado:** exposição confirmada; banco não alterado. A mitigação continua pendente de autorização explícita para execução em produção.
+
+
+Verificação complementar das dez tabelas de backup: não foram encontrados foreign keys, triggers não internos ou views dependentes; a busca no repositório GitHub também não encontrou referências aos nomes `backup_20261208`. Isso apoia o isolamento dessas tabelas, mas a aplicação da mitigação ainda deve ser revisada com o responsável pelo banco.
