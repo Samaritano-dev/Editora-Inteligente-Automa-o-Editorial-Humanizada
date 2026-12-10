@@ -25,3 +25,10 @@ Este repositório é o destino planejado para uma edição independente e higien
 8. Solicitar aprovação humana antes de publicar alterações na branch principal.
 
 Este documento não certifica segurança nem declara a migração concluída.
+
+
+## Atualização de auditoria
+
+A inspeção complementar confirmou que a extração ainda está bloqueada por itens de configuração e privacidade: valores do projeto Supabase oficial em `wrangler.jsonc`/CSP, JWT anon literal em migrations, UUID administrativo fixo, telefones/UUIDs de proprietários em código, e falta de licença na raiz. O endpoint de submissão pública usa service role server-side e rate limit, portanto requer testes específicos de abuso e autorização.
+
+O `.gitignore` do destino agora bloqueia `.env*`, `.dev.vars`, diretórios de Wrangler e artefatos locais. Nenhum código, segredo, manuscrito ou dado de autor foi copiado. Nenhum backend ou Worker foi alterado.

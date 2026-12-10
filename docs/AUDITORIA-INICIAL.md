@@ -63,3 +63,29 @@ Outros pontos:
 ## Decisão de extração
 
 Nenhum código da plataforma original foi copiado nesta etapa. A origem contém identificadores pessoais hardcoded e integrações com serviços de produção; além disso, a licença do destino ainda não foi definida. O próximo lote de código só deve ser selecionado depois da aprovação da licença, da classificação dos assets e da remoção dos identificadores acima.
+
+
+## Verificação adicional de configuração e endpoints públicos
+
+**Inspeção estática complementar:** 2026-12-10.
+
+- `wrangler.jsonc` define o projeto Supabase de produção e contém uma chave `anon` publicável. `_headers` também fixa o host Supabase na CSP. Antes da extração, remover os valores do ambiente oficial e documentar `SUPABASE_URL` / `SUPABASE_ANON_KEY` como configuração do deployment de teste. A chave anon não é `service_role`, mas a RLS precisa ser auditada antes de expor o projeto.
+- Duas migrations de agendamento contêm literalmente um JWT com papel `anon` em headers de chamadas HTTP. Remover o token do SQL e usar Supabase Vault ou configuração segura equivalente no ambiente destino; não reutilizar o JWT da produção.
+- `supabase/config.toml` desativa a verificação JWT automática apenas para `tatac-virtual-agent`. O handler distingue token de autopilot, segredo de webhook e sessão Supabase; isso precisa de testes negativos para cada modo. CORS não substitui autenticação.
+- `tatac-submit-manuscript` é um endpoint público intencional para receber originais: usa service role no servidor, valida campos, consentimento, formato/magic bytes, limite de 20 MB e rate limit por IP. Como a service role ignora RLS, a função e o rate limiter precisam de testes de abuso e limites de upload antes de publicação.
+- `tatac-track-submission` é público por token de acompanhamento; valida token hexadecimal de 64 caracteres, aplica rate limit e consulta pelo hash. Preservar esse desenho sem registrar tokens em logs.
+- `tatac-admin-reset` contém UUID fixo da conta administrativa e usa token secreto + service role. Substituir o UUID por configuração server-side ou descoberta segura de conta proprietária; não copiar o identificador.
+- `tatac-virtual-agent` e `tatac-whatsapp-ai` incluem listas de telefone/UUID de proprietários. Substituir por configuração protegida/roles no backend. Nunca copiar números ou UUIDs pessoais.
+- O arquivo `.gitignore` da origem não exclui `.env` nem `.dev.vars`. O destino recebeu um `.gitignore` preventivo para impedir esses arquivos em futuras contribuições.
+- A pasta `docs/redesign-2026/` contém capturas de telas; classificar e inspecionar antes de publicar, pois capturas podem conter dados de pessoas/contas. Mantê-las fora da primeira extração.
+- Não foi encontrado arquivo de licença na raiz da origem. A pasta `.claude/skills-quarentena/` inclui código/documentação de terceiros e não deve ser copiada como se fosse propriedade da Tatac.
+
+## Próxima ordem segura
+
+1. Definir e registrar a licença da aplicação e revisar avisos/licenças de dependências e assets.
+2. Fazer um inventário explícito de allowlist para site público, Worker, módulos admin/portal e Edge Functions.
+3. Separar código genérico de configuração de produção, identificadores pessoais, dados privados e dependências de serviços oficiais.
+4. Criar ambiente Supabase/Cloudflare de desenvolvimento independente; não usar os secrets oficiais.
+5. Sanitizar URLs, chaves anon, tokens JWT embutidos em migrations, telefones/UUIDs e callback URLs.
+6. Testar funções públicas e administrativas com usuários sintéticos e testes negativos; revisar RLS, Storage e buckets.
+7. Só então copiar o primeiro lote funcional para a branch de trabalho e executar build/testes.
