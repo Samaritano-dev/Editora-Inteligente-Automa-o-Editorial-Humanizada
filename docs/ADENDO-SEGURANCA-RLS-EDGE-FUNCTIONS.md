@@ -71,3 +71,15 @@ O endpoint de submissão e o de acompanhamento usam `cf-connecting-ip`, `x-real-
 ## Limites
 
 Os achados são estáticos e não provam exploração em produção. O documento não altera a plataforma Tatac, não copia código-fonte para o repositório público e não autoriza deploy, migração ou alteração de serviços.
+
+
+### TATAC-05 — teste atual não distingue Service Role de chamada anônima
+
+Revisão adicional de `supabase/tests/profile_role_metadata_guard.sql` e das migrations `20261129140000_tatac_security_hardening.sql` e `20261203120000_tatac_protect_beta_role_metadata.sql`:
+
+- O teste cobre bloqueio de alteração de `job_title` por editor e permissão para admin.
+- No final, ele limpa `request.jwt.claim.sub` e espera que a atualização seja aceita, chamando esse estado de “backend trusted”.
+- Esse cenário demonstra somente que `auth.uid() = NULL` libera a trigger. Não demonstra que o chamador é Service Role: uma chamada anônima também pode não ter subject.
+- O teste não simula explicitamente `anon`, não valida os grants efetivos do caminho de escrita indireto e não prova que nenhum RPC/trigger `SECURITY DEFINER` acessível anonimamente possa atualizar `profiles`.
+
+**Conclusão:** o teste existente não fecha o achado TATAC-02; ele codifica a hipótese de confiança que precisa ser comprovada. Antes de alterar a trigger, mapear os caminhos reais de cadastro e automação (incluindo triggers em `auth.users` e RPCs SECURITY DEFINER), escolher um sinal de execução confiável que diferencie Service Role de anon e acrescentar testes negativos para chamadas anônimas. Não foi aplicado patch nem executada migration.
