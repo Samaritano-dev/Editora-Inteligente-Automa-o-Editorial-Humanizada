@@ -11,6 +11,7 @@ Este repositório ainda não contém a plataforma da Editora Tatac original. A m
 Consulte:
 - [Estado da migração](docs/STATUS-MIGRACAO.md)
 - [Auditoria inicial](docs/AUDITORIA-INICIAL.md)
+- [Adendo de segurança — RLS, migrations e Edge Functions](docs/ADENDO-SEGURANCA-RLS-EDGE-FUNCTIONS.md)
 - [Política de segurança](SECURITY.md)
 
 ## Desenvolvimento
