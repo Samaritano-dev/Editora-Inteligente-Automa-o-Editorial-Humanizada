@@ -174,3 +174,11 @@ A consulta de default privileges mostrou que objetos criados no schema `public` 
 
 
 Verificação complementar das dez tabelas de backup: não foram encontrados foreign keys, triggers não internos ou views dependentes; a busca no repositório GitHub também não encontrou referências aos nomes `backup_20261208`. Isso apoia o isolamento dessas tabelas, mas a aplicação da mitigação ainda deve ser revisada com o responsável pelo banco.
+
+
+### TATAC-11 — demais avisos do Supabase Advisor
+
+No mesmo snapshot de segurança do projeto `tatac-editora`:
+- 13 tabelas estão com RLS habilitada e sem policies. Isso resulta em negação por padrão para `anon`/`authenticated` (não é a mesma condição das dez tabelas de backup sem RLS), mas deve ser confirmado como intencional para cada tabela usada apenas por Edge Functions/Service Role.
+- A proteção contra senhas vazadas do Supabase Auth está desativada. Recomenda-se habilitá-la após validar o fluxo de cadastro/reset.
+- A extensão `pg_net` está instalada no schema `public`; o Advisor recomenda movê-la para schema de extensões, mas isso exige avaliar dependências de jobs e funções antes de alteração.
