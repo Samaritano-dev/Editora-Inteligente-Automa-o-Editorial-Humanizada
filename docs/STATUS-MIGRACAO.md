@@ -32,3 +32,8 @@ Este documento não certifica segurança nem declara a migração concluída.
 A inspeção complementar confirmou que a extração ainda está bloqueada por itens de configuração e privacidade: valores do projeto Supabase oficial em `wrangler.jsonc`/CSP, JWT anon literal em migrations, UUID administrativo fixo, telefones/UUIDs de proprietários em código, e falta de licença na raiz. O endpoint de submissão pública usa service role server-side e rate limit, portanto requer testes específicos de abuso e autorização.
 
 O `.gitignore` do destino agora bloqueia `.env*`, `.dev.vars`, diretórios de Wrangler e artefatos locais. Nenhum código, segredo, manuscrito ou dado de autor foi copiado. Nenhum backend ou Worker foi alterado.
+
+
+## Direitos de terceiros e assets
+
+A pasta de imagens tem créditos para fotos Wikimedia sob CC BY/CC BY-SA; as fontes Android incluem aviso OFL. Esses avisos precisam acompanhar os assets na versão extraída. A quarentena de skills contém material de terceiros e continua fora do escopo da cópia automática. Logos, fotos, capas e capturas de tela ainda precisam de classificação de titularidade/autorização.

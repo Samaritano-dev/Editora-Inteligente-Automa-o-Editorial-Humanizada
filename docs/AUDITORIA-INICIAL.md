@@ -89,3 +89,16 @@ Nenhum código da plataforma original foi copiado nesta etapa. A origem contém 
 5. Sanitizar URLs, chaves anon, tokens JWT embutidos em migrations, telefones/UUIDs e callback URLs.
 6. Testar funções públicas e administrativas com usuários sintéticos e testes negativos; revisar RLS, Storage e buckets.
 7. Só então copiar o primeiro lote funcional para a branch de trabalho e executar build/testes.
+
+
+## Licenças de assets e dependências
+
+A inspeção de `assets/img/credits.json` confirma imagens de Wikimedia Commons sob CC BY 2.0, CC BY-SA 3.0 e CC BY-SA 4.0. A extração deve preservar autor, fonte, licença e link de cada arquivo; as obras derivadas sob BY-SA precisam respeitar a obrigação de compartilhamento pela mesma licença quando aplicável. Não remover o arquivo de créditos nem tratar essas imagens como propriedade exclusiva da Tatac.
+
+O diretório Android inclui fontes acompanhadas de `OFL.txt` (SIL Open Font License). Preservar os avisos e arquivos de licença junto das fontes. Ícones, logos, capas e fotografias fora desse inventário exigem classificação separada de titularidade e autorização.
+
+A documentação `docs/AUDITORIA_SKILLS_TATAC.md` registra que `.claude/skills-quarentena/` contém snapshots de skills de terceiros (incluindo Trail of Bits, book-writing-skills e listas de motion skills). A pasta inteira permanece excluída da extração até que cada item seja autorizado e sua licença/atribuição seja preservada. Não copiar arquivos de quarentena em bloco.
+
+## Observações adicionais de logging
+
+A Edge Function `tatac-canva-mcp` registra prefixos de `Authorization` e `x-tatac-internal` em erros de autenticação. Embora o trecho registrado seja parcial, a extração deve remover logs de fragmentos de credenciais e evitar registrar headers de autenticação. Revisar também a política de retenção e acesso aos logs do ambiente destino.
