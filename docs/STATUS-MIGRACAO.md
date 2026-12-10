@@ -37,3 +37,12 @@ O `.gitignore` do destino agora bloqueia `.env*`, `.dev.vars`, diretórios de Wr
 ## Direitos de terceiros e assets
 
 A pasta de imagens tem créditos para fotos Wikimedia sob CC BY/CC BY-SA; as fontes Android incluem aviso OFL. Esses avisos precisam acompanhar os assets na versão extraída. A quarentena de skills contém material de terceiros e continua fora do escopo da cópia automática. Logos, fotos, capas e capturas de tela ainda precisam de classificação de titularidade/autorização.
+
+
+## Atualização de produção — 10/12/2026
+
+- O projeto Supabase ativo `tatac-editora` tem 20 Edge Functions implantadas; 17 estão com `verify_jwt=false` e implementam controles próprios ou fluxos públicos específicos. O conteúdo implantado coincide com `main` em apenas 2 funções, diverge em 15 e 3 funções implantadas não existem em `main`.
+- O Supabase Advisor identificou 10 tabelas de backup no schema `public` com RLS desativada. A verificação de privilégios confirmou acesso direto de `anon` e `authenticated` para SELECT, INSERT, UPDATE, DELETE e TRUNCATE.
+- Foi preparado um SQL de mitigação em `docs/patches/20261210_lockdown_backup_tables.sql`; ele não está em `supabase/migrations/` e não foi executado.
+- Nenhuma linha de dados foi consultada, nenhum backend foi alterado e nenhum deploy foi feito.
+- A migração funcional permanece bloqueada até reconciliar código implantado, resolver os grants das tabelas de backup, classificar licenças/ativos e definir configuração independente.
