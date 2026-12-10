@@ -39,3 +39,27 @@ A branch de preparação contém somente documentação e política de seguranç
 
 ## Limitações
 Auditoria estática parcial por API do GitHub. Não foi feito clone nem varredura integral de blobs ou histórico; nenhum secret foi exibido ou testado; não foram executados scanners, builds, testes, migrations ou chamadas a serviços de produção. Não é certificação de segurança.
+
+
+## Revisão adicional de Edge Functions e identificadores
+
+**Inspeção estática complementar:** 2026-12-10. Não foram executadas funções nem acessado o Supabase de produção.
+
+Foram encontrados dados de identificação pessoal embutidos em código de servidor:
+- `supabase/functions/tatac-virtual-agent/index.ts` contém números de telefone e UUIDs de usuários em uma lista de proprietários do WhatsApp.
+- `supabase/functions/tatac-whatsapp-ai/index.ts` contém números de telefone de proprietários.
+- `supabase/functions/tatac-admin-reset/index.ts` contém um UUID fixo de conta administrativa.
+- `docs/security/clever-handler.original.ts.txt` guarda uma implementação antiga de reset administrativo, marcada como desativada, que contém identificadores e descreve um fluxo vulnerável já substituído. Este arquivo deve ser excluído da extração pública.
+
+Esses valores não são necessários para a arquitetura. Na extração, devem ser substituídos por configuração server-side ou consultas de autorização por papel, sem publicar telefones ou IDs de usuários. Não reproduzir esses valores em documentação, logs ou testes.
+
+Outros pontos:
+- `supabase/config.toml` define `verify_jwt = false` para `tatac-virtual-agent`. A função implementa validação própria de token nas rotas de usuário e um segredo de webhook nas rotas automatizadas; cada rota e modo precisa ser testado isoladamente antes de reutilização.
+- `supabase/functions/tatac-canva-mcp/index.ts` contém logging de prefixos dos headers internos/Authorization em caso de acesso negado. Remover qualquer fragmento de credencial dos logs antes da publicação.
+- Diversas Edge Functions mantêm domínios de produção em constantes CORS/callback. Substituir por configuração de ambiente do novo deployment.
+- A URL do projeto Supabase e a chave `anon` aparecem em arquivos de configuração e migrations. A chave `anon` é publicável, mas o projeto destino deve usar URL/chave próprias e RLS revisada. Nenhuma chave `service_role` foi identificada nos arquivos de configuração inspecionados; isso não equivale a uma varredura completa de todos os blobs e do histórico.
+- As Edge Functions administrativas dependem de secrets server-side (service role, OAuth, tokens de provedores, webhook e reset). Esses valores devem ser recriados no ambiente novo, nunca copiados.
+
+## Decisão de extração
+
+Nenhum código da plataforma original foi copiado nesta etapa. A origem contém identificadores pessoais hardcoded e integrações com serviços de produção; além disso, a licença do destino ainda não foi definida. O próximo lote de código só deve ser selecionado depois da aprovação da licença, da classificação dos assets e da remoção dos identificadores acima.

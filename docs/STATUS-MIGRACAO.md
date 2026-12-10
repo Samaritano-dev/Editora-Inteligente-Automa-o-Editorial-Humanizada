@@ -10,6 +10,9 @@ Este repositório é o destino planejado para uma edição independente e higien
 - Código da plataforma original ainda não foi migrado.
 - Nenhuma credencial ou configuração de produção deve ser adicionada.
 - A licença de distribuição ainda precisa ser escolhida e aprovada.
+- A revisão estática adicional encontrou telefones e UUIDs de usuários hardcoded em Edge Functions; nenhum código foi copiado até a remoção desses identificadores e a aprovação da licença.
+- A função `tatac-virtual-agent` usa `verify_jwt = false` com validação própria; cada rota precisa de revisão e teste isolado.
+- A função `tatac-canva-mcp` registra prefixos de headers internos em logs; isso precisa ser sanitizado antes da extração.
 
 ## Próximas etapas
 1. Inventariar o código original sem copiar segredos ou dados privados.
