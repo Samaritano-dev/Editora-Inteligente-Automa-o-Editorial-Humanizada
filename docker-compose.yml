@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: editora, POSTGRES_PASSWORD: editora, POSTGRES_DB: editora }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  app:
+    build: .
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://editora:editora@db:5432/editora" }
+    ports: ["3000:3000"]
+    depends_on: [db]
+volumes:
+  pgdata:
